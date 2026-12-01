@@ -24,6 +24,10 @@ export default function Auth() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!supabase) {
+      setLoading(false);
+      return;
+    }
     const init = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       setUser(session?.user ?? null);
@@ -48,11 +52,13 @@ export default function Auth() {
   }, []);
 
   const loadProfile = async (userId: string) => {
+    if (!supabase) return;
     const { data } = await supabase.from("profiles").select("*").eq("id", userId).maybeSingle();
     if (data) setProfile(data as Profile);
   };
 
   const signInWithGoogle = async () => {
+    if (!supabase) return;
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
@@ -63,6 +69,7 @@ export default function Auth() {
   };
 
   const signOut = async () => {
+    if (!supabase) return;
     await supabase.auth.signOut();
     setUser(null);
     setProfile(null);

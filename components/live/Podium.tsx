@@ -28,6 +28,7 @@ export default function Podium({ live, onLeave }: { live: ReturnType<typeof useL
   const [registering, setRegistering] = useState(false);
 
   useEffect(() => {
+    if (!supabase) return;
     const init = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       setUser(session?.user ?? null);
@@ -55,7 +56,7 @@ export default function Podium({ live, onLeave }: { live: ReturnType<typeof useL
   const wins = profile?.wins ?? 0;
 
   const registerWin = async () => {
-    if (!user) return;
+    if (!user || !supabase) return;
     setRegistering(true);
     try {
       const { error } = await supabase.rpc("record_win", { p_user_id: user.id });

@@ -3,6 +3,7 @@
 Si llegaste hasta acá, te ganaste el easter egg.
 
 ## Instalar
+0. Descargá el zip del sitio (`/energia-infinita.zip`) y descomprimilo.
 1. Abrí `chrome://extensions` y activá **Modo desarrollador**.
 2. **Cargar descomprimida** → elegí esta carpeta (`hacks/energia-infinita`).
 3. Entrá a GeoConquista (localhost o `*.vercel.app`), unite a una sala y **ya empezada la partida** aparece el panel ⚡ abajo a la derecha.

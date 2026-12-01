@@ -44,6 +44,12 @@ export interface Sabotage {
 export const EMPIRE_COLORS = [
   "#ff3b6b", "#22d3ee", "#a3e635", "#facc15", "#c084fc", "#fb923c",
   "#34d399", "#60a5fa", "#f472b6", "#e2e8f0",
+  "#14b8a6", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899", "#06b6d4",
+  "#84cc16", "#f97316", "#db2777", "#6366f1", "#0ea5e9",
+  "#10b981", "#fbbf24", "#e11d48", "#a855f7", "#be185d",
+  "#0891b2", "#15803d", "#d97706", "#c2410c", "#9d174d",
+  "#4f46e5", "#0284c7", "#166534", "#b45309", "#be123c",
+  "#4338ca", "#0369a1", "#14532d", "#92400e", "#881337",
 ];
 
 export const COSTO: Record<Categoria, number> = { periferico: 20, emergente: 40, central: 70 };

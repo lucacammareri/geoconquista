@@ -11,6 +11,35 @@ export default function RoomView({ code, playerId, onLeave }: { code: string; pl
   const live = useLiveRoom(code, playerId);
   const { room, players, me, missing } = live;
   const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const handleLeave = async () => {
+    setBusy(true);
+    try {
+      if (supabase) {
+        await supabase.rpc("leave_room", { p_code: code, p_player: playerId });
+      }
+    } catch (e) {
+      console.error("Error al salir de la sala:", e);
+    } finally {
+      setBusy(false);
+      onLeave();
+    }
+  };
+
+  const handleEndGame = async () => {
+    setBusy(true);
+    try {
+      if (supabase) {
+        const { error } = await supabase.rpc("end_room", { p_code: code, p_player: playerId });
+        if (error) setErr(errorText(error));
+      }
+    } catch (e) {
+      setErr(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   if (missing) {
     return (
@@ -52,13 +81,26 @@ export default function RoomView({ code, playerId, onLeave }: { code: string; pl
       </ul>
       {err && <p className="rounded bg-red-900/60 px-3 py-2 text-sm text-red-200">{err}</p>}
       {isHost ? (
-        <button onClick={start} className="w-full rounded-xl bg-green-400 py-3 text-xl font-black text-slate-900 hover:bg-green-300">
-          ¡INICIAR PARTIDA!
-        </button>
+        <>
+          <button
+            onClick={start}
+            disabled={busy}
+            className="w-full rounded-xl bg-green-400 py-3 text-xl font-black text-slate-900 hover:bg-green-300 disabled:opacity-50"
+          >
+            ¡INICIAR PARTIDA!
+          </button>
+          <button
+            onClick={handleEndGame}
+            disabled={busy}
+            className="mt-2 w-full rounded-xl bg-red-500 py-3 text-xl font-bold text-white hover:bg-red-400 disabled:opacity-50"
+          >
+            🛑 FINALIZAR PARTIDA
+          </button>
+        </>
       ) : (
         <p className="animate-pulse text-slate-300">Esperando que el anfitrión inicie…</p>
       )}
-      <button onClick={onLeave} className="text-sm text-slate-500 underline">
+      <button onClick={handleLeave} disabled={busy} className="text-sm text-slate-500 underline disabled:opacity-40">
         Salir de la sala
       </button>
     </div>

@@ -265,6 +265,35 @@ begin
   end if;
 end $$;
 
+-- Un jugador abandona la sala y libera su lugar
+create or replace function public.leave_room(p_code text, p_player uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  r rooms;
+begin
+  select * into r from rooms where code = p_code;
+  if not found then return; end if;
+  delete from players where room_code = p_code and id = p_player;
+  -- Si era el host y todavía hay jugadores, asignar host al primero por orden de ingreso
+  if r.host_id = p_player then
+    update rooms set host_id = (
+      select id from players where room_code = p_code order by joined_at limit 1
+    ) where code = p_code;
+  end if;
+end $$;
+
+-- El host finaliza la partida (marca la sala como terminada)
+create or replace function public.end_room(p_code text, p_player uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  r rooms;
+begin
+  select * into r from rooms where code = p_code;
+  if not found then raise exception 'room_not_found'; end if;
+  if r.host_id is distinct from p_player then raise exception 'not_host'; end if;
+  update rooms set status = 'finished' where code = p_code;
+end $$;
+
 grant usage on schema public to anon, authenticated;
 grant select on all tables in schema public to anon, authenticated;
 grant execute on all functions in schema public to anon, authenticated;

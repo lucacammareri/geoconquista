@@ -18,6 +18,7 @@ export default function LiveGame({ live, playerId }: { live: ReturnType<typeof u
   const [notice, setNotice] = useState("");
   const [shake, setShake] = useState(false);
   const [cardKind, setCardKind] = useState<string | null>(null);
+  const [ending, setEnding] = useState(false);
   const lastEvent = useRef<string | null>(null);
 
   const say = (msg: string, ms = 2200) => {
@@ -63,6 +64,22 @@ export default function LiveGame({ live, playerId }: { live: ReturnType<typeof u
   const selCost = selected ? costOf(selected, room, selTerr, now) : null;
   const selMine = selTerr?.owner_id === playerId;
   const selReach = selected ? canReach(selected, playerId, room, terrs, now) : false;
+
+  const isHost = room.host_id === playerId;
+
+  const handleEndGame = async () => {
+    setEnding(true);
+    try {
+      if (supabase) {
+        const { error } = await supabase.rpc("end_room", { p_code: room.code, p_player: playerId });
+        if (error) say(errorText(error));
+      }
+    } catch (e) {
+      say(errorText(e));
+    } finally {
+      setEnding(false);
+    }
+  };
 
   const conquer = async () => {
     if (!selected || selCost === null) return;
@@ -154,6 +171,15 @@ export default function LiveGame({ live, playerId }: { live: ReturnType<typeof u
             </p>
           </div>
         </div>
+        {isHost && (
+          <button
+            onClick={handleEndGame}
+            disabled={ending}
+            className="w-full rounded-xl bg-red-500 py-3 text-sm font-bold text-white hover:bg-red-400 disabled:opacity-50"
+          >
+            🛑 FINALIZAR PARTIDA
+          </button>
+        )}
         <div className="h-3 overflow-hidden rounded-full bg-slate-700">
           <div className={`h-full transition-all ${urgent ? "bg-red-500" : "bg-cyan-400"}`} style={{ width: `${(left / total) * 100}%` }} />
         </div>

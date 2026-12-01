@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "GeoConquista · Energía Infinita",
+  "version": "1.0.0",
+  "description": "Easter egg: cargate toda la energía que quieras en GeoConquista.",
+  "content_scripts": [
+    {
+      "matches": ["http://localhost/*", "http://127.0.0.1/*", "https://*.vercel.app/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

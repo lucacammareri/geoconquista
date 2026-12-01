@@ -297,3 +297,61 @@ end $$;
 grant usage on schema public to anon, authenticated;
 grant select on all tables in schema public to anon, authenticated;
 grant execute on all functions in schema public to anon, authenticated;
+
+-- ============ Perfiles de usuario (Supabase Auth) ============
+create table if not exists public.profiles (
+  id uuid references auth.users not null primary key,
+  name text,
+  email text,
+  avatar_url text,
+  wins int not null default 0,
+  rank text not null default 'sin_rango',
+  created_at timestamptz not null default now()
+);
+
+alter table public.profiles enable row level security;
+
+create policy "profiles are viewable by everyone" on public.profiles for select using (true);
+create policy "users can insert their own profile" on public.profiles for insert with check (auth.uid() = id);
+create policy "users can update own profile" on public.profiles for update using (auth.uid() = id);
+
+grant select on public.profiles to anon, authenticated;
+grant insert on public.profiles to authenticated;
+grant update on public.profiles to authenticated;
+
+-- Función para registrar una victoria y calcular el rango
+create or replace function public.record_win(p_user_id uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  v_wins int;
+  v_rank text;
+  v_user_name text;
+  v_user_email text;
+begin
+  select raw_user_meta_data->>'name', raw_user_meta_data->>'email'
+  into v_user_name, v_user_email
+  from auth.users where id = p_user_id;
+
+  insert into profiles (id, name, email, wins, rank)
+  values (p_user_id, coalesce(v_user_name, 'Jugador'), v_user_email, 1, 'alumno')
+  on conflict (id) do update set
+    wins = profiles.wins + 1,
+    name = coalesce(excluded.name, profiles.name),
+    email = coalesce(excluded.email, profiles.email);
+
+  select wins into v_wins from profiles where id = p_user_id;
+
+  if v_wins >= 10 then
+    v_rank := 'guardian_de_piso';
+  elsif v_wins >= 5 then
+    v_rank := 'auditor';
+  elsif v_wins >= 1 then
+    v_rank := 'alumno';
+  else
+    v_rank := 'sin_rango';
+  end if;
+
+  update profiles set rank = v_rank where id = p_user_id;
+end $$;
+
+grant execute on function public.record_win(uuid) to anon, authenticated;

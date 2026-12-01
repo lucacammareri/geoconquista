@@ -1,7 +1,16 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
 import { LivePlayer, scoreOf } from "@/lib/live";
 import type { useLiveRoom } from "@/lib/useLiveRoom";
+
+const RANKS: Record<string, { label: string; emoji: string }> = {
+  sin_rango: { label: "Sin rango", emoji: "⚪" },
+  alumno: { label: "Alumno", emoji: "🎓" },
+  auditor: { label: "Auditor", emoji: "👂" },
+  guardian_de_piso: { label: "Guardián de Piso", emoji: "🛡️" },
+};
 
 export default function Podium({ live, onLeave }: { live: ReturnType<typeof useLiveRoom>; onLeave: () => void }) {
   const ranked = [...live.players]
@@ -12,6 +21,54 @@ export default function Podium({ live, onLeave }: { live: ReturnType<typeof useL
   const order = [1, 0, 2].filter((rank) => top[rank]).map((rank) => ({ ...top[rank], rank }));
   const heights = ["h-48", "h-32", "h-24"]; // por puesto: 1º, 2º, 3º
   const medal = ["🥇", "🥈", "🥉"];
+
+  const [user, setUser] = useState<any>(null);
+  const [profile, setProfile] = useState<any>(null);
+  const [registered, setRegistered] = useState(false);
+  const [registering, setRegistering] = useState(false);
+
+  useEffect(() => {
+    const init = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      setUser(session?.user ?? null);
+      if (session?.user) {
+        const { data } = await supabase.from("profiles").select("*").eq("id", session.user.id).maybeSingle();
+        setProfile(data ?? null);
+      }
+    };
+    init();
+
+    const { data: listener } = supabase.auth.onAuthStateChange(async (event, session) => {
+      setUser(session?.user ?? null);
+      if (session?.user) {
+        const { data } = await supabase.from("profiles").select("*").eq("id", session.user.id).maybeSingle();
+        setProfile(data ?? null);
+      } else {
+        setProfile(null);
+      }
+    });
+
+    return () => listener?.subscription?.unsubscribe?.();
+  }, []);
+
+  const rankLabel = profile ? (RANKS[profile.rank] || RANKS.sin_rango) : RANKS.sin_rango;
+  const wins = profile?.wins ?? 0;
+
+  const registerWin = async () => {
+    if (!user) return;
+    setRegistering(true);
+    try {
+      const { error } = await supabase.rpc("record_win", { p_user_id: user.id });
+      if (error) throw error;
+      setRegistered(true);
+      const { data } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
+      setProfile(data ?? null);
+    } catch (e) {
+      alert("No se pudo registrar la victoria: " + (e as Error).message);
+    } finally {
+      setRegistering(false);
+    }
+  };
 
   return (
     <div className="mx-auto max-w-2xl space-y-6 text-center">
@@ -33,6 +90,28 @@ export default function Podium({ live, onLeave }: { live: ReturnType<typeof useL
           );
         })}
       </div>
+
+      {user && (
+        <div className="rounded-xl bg-slate-800 p-4 border border-slate-700">
+          <p className="text-slate-300 text-sm mb-2">
+            {rankLabel.emoji} <span className="font-bold text-white">{rankLabel.label}</span> ·{" "}
+            <span className="text-cyan-300">{wins} victoria{wins === 1 ? "" : "s"}</span>
+          </p>
+          {!registered && (
+            <button
+              onClick={registerWin}
+              disabled={registering}
+              className="w-full rounded-xl bg-pink-500 py-3 text-sm font-bold text-white hover:bg-pink-400 disabled:opacity-50"
+            >
+              {registering ? "Registrando…" : "🏆 Registrar mi victoria"}
+            </button>
+          )}
+          {registered && (
+            <p className="text-xs text-green-400 font-bold mt-2">¡Victoria registrada!</p>
+          )}
+        </div>
+      )}
+
       <ul className="space-y-1 rounded-xl bg-slate-900 p-4 text-left text-sm">
         {ranked.map((r, i) => (
           <li key={r.p.id} className="flex items-center gap-2 text-slate-200">

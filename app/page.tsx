@@ -5,6 +5,7 @@ import Lobby from "@/components/Lobby";
 import Game from "@/components/Game";
 import Notes from "@/components/Notes";
 import LiveApp from "@/components/live/LiveApp";
+import Auth from "@/components/Auth";
 import { GameState, createGame } from "@/lib/game";
 
 type Tab = "vivo" | "clasico" | "apuntes";
@@ -20,6 +21,8 @@ export default function Home() {
 
   return (
     <main className="mx-auto max-w-7xl p-4">
+      <Auth />
+
       <header className="mb-4 flex flex-wrap items-center gap-3">
         <h1 className="neon text-2xl font-black text-white">🌍 GeoConquista</h1>
         <nav className="ml-auto flex gap-2">

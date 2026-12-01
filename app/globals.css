@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  background: #0b1220;
+  color: #e5e7eb;
+}
+
+@keyframes pop {
+  from { transform: scale(0.92); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.pop { animation: pop 0.18s ease-out; }
+
+/* Estilo arcade / sala de guerra */
+.neon { text-shadow: 0 0 8px currentColor, 0 0 22px currentColor; }
+
+@keyframes shake {
+  0%, 100% { transform: translate(0, 0); }
+  15% { transform: translate(-8px, 3px) rotate(-0.6deg); }
+  30% { transform: translate(7px, -4px) rotate(0.6deg); }
+  45% { transform: translate(-6px, -3px); }
+  60% { transform: translate(6px, 4px) rotate(0.4deg); }
+  80% { transform: translate(-3px, 2px); }
+}
+.shake { animation: shake 0.6s ease-in-out; }
+
+@keyframes alarm {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+.alarm { animation: alarm 0.7s ease-in-out infinite; }
+
+@keyframes grow {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+.podium-bar { transform-origin: bottom; animation: grow 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.1) both; }
+
+.demagogia button { filter: hue-rotate(120deg); }
+.demagogia h3 { transform: scaleX(-1); }

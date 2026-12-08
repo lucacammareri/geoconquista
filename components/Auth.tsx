@@ -28,8 +28,9 @@ export default function Auth() {
       setLoading(false);
       return;
     }
+    const sb = supabase;
     const init = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
+      const { data: { session } } = await sb.auth.getSession();
       setUser(session?.user ?? null);
       if (session?.user) {
         await loadProfile(session.user.id);
@@ -38,7 +39,7 @@ export default function Auth() {
     };
     init();
 
-    const { data: listener } = supabase.auth.onAuthStateChange(async (event, session) => {
+    const { data: listener } = sb.auth.onAuthStateChange(async (event, session) => {
       setUser(session?.user ?? null);
       if (session?.user) {
         await loadProfile(session.user.id);

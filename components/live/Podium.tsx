@@ -29,20 +29,21 @@ export default function Podium({ live, onLeave }: { live: ReturnType<typeof useL
 
   useEffect(() => {
     if (!supabase) return;
+    const sb = supabase;
     const init = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
+      const { data: { session } } = await sb.auth.getSession();
       setUser(session?.user ?? null);
       if (session?.user) {
-        const { data } = await supabase.from("profiles").select("*").eq("id", session.user.id).maybeSingle();
+        const { data } = await sb.from("profiles").select("*").eq("id", session.user.id).maybeSingle();
         setProfile(data ?? null);
       }
     };
     init();
 
-    const { data: listener } = supabase.auth.onAuthStateChange(async (event, session) => {
+    const { data: listener } = sb.auth.onAuthStateChange(async (event, session) => {
       setUser(session?.user ?? null);
       if (session?.user) {
-        const { data } = await supabase.from("profiles").select("*").eq("id", session.user.id).maybeSingle();
+        const { data } = await sb.from("profiles").select("*").eq("id", session.user.id).maybeSingle();
         setProfile(data ?? null);
       } else {
         setProfile(null);
